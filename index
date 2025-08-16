@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MLB Overlay</title>
+<style>
+  body {
+    margin: 0;
+    background: #00f500;
+    overflow: hidden;
+  }
+
+  .bar {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 110px;
+    border-radius: 12px;
+    z-index: 1; /* bars under logos */
+  }
+  .gold { top: 10px; background: linear-gradient(to bottom, #ffd700, #b8860b); }
+  .silver { top: 130px; background: linear-gradient(to bottom, #c0c0c0, #808080); }
+  .bronze { top: 250px; background: linear-gradient(to bottom, #cd7f32, #8b4513); }
+
+  .logo {
+    position: absolute;
+    height: 90px;
+    cursor: grab;
+    z-index: 10; /* always above bars */
+  }
+  .logo img {
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Red X toggle */
+  .logo.crossed::before,
+  .logo.crossed::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90%;
+    height: 6px;
+    background: red;
+    transform-origin: center;
+  }
+  .logo.crossed::before { transform: translate(-50%, -50%) rotate(45deg); }
+  .logo.crossed::after { transform: translate(-50%, -50%) rotate(-45deg); }
+</style>
+</head>
+<body>
+
+  <div class="bar gold"></div>
+  <div class="bar silver"></div>
+  <div class="bar bronze"></div>
+
+<script>
+const logos = {
+  ari: "https://a.espncdn.com/i/teamlogos/mlb/500/ari.png",
+  atl: "https://a.espncdn.com/i/teamlogos/mlb/500/atl.png",
+  bal: "https://a.espncdn.com/i/teamlogos/mlb/500/bal.png",
+  bos: "https://a.espncdn.com/i/teamlogos/mlb/500/bos.png",
+  chc: "https://a.espncdn.com/i/teamlogos/mlb/500/chc.png",
+  cws: "https://a.espncdn.com/i/teamlogos/mlb/500/cws.png",
+  cin: "https://a.espncdn.com/i/teamlogos/mlb/500/cin.png",
+  cle: "https://a.espncdn.com/i/teamlogos/mlb/500/cle.png",
+  col: "https://a.espncdn.com/i/teamlogos/mlb/500/col.png",
+  det: "https://a.espncdn.com/i/teamlogos/mlb/500/det.png",
+  hou: "https://a.espncdn.com/i/teamlogos/mlb/500/hou.png",
+  kc: "https://a.espncdn.com/i/teamlogos/mlb/500/kc.png",
+  laa: "https://a.espncdn.com/i/teamlogos/mlb/500/laa.png",
+  lad: "https://a.espncdn.com/i/teamlogos/mlb/500/lad.png",
+  mia: "https://a.espncdn.com/i/teamlogos/mlb/500/mia.png",
+  mil: "https://a.espncdn.com/i/teamlogos/mlb/500/mil.png",
+  min: "https://a.espncdn.com/i/teamlogos/mlb/500/min.png",
+  nym: "https://a.espncdn.com/i/teamlogos/mlb/500/nym.png",
+  nyy: "https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png",
+  oak: "https://a.espncdn.com/i/teamlogos/mlb/500/oak.png",
+  phi: "https://a.espncdn.com/i/teamlogos/mlb/500/phi.png",
+  pit: "https://a.espncdn.com/i/teamlogos/mlb/500/pit.png",
+  sd: "https://a.espncdn.com/i/teamlogos/mlb/500/sd.png",
+  sf: "https://a.espncdn.com/i/teamlogos/mlb/500/sf.png",
+  sea: "https://a.espncdn.com/i/teamlogos/mlb/500/sea.png",
+  stl: "https://a.espncdn.com/i/teamlogos/mlb/500/stl.png",
+  tb: "https://a.espncdn.com/i/teamlogos/mlb/500/tb.png",
+  tex: "https://a.espncdn.com/i/teamlogos/mlb/500/tex.png",
+  tor: "https://a.espncdn.com/i/teamlogos/mlb/500/tor.png",
+  was: "https://a.espncdn.com/i/teamlogos/mlb/500/wsh.png"
+};
+
+let i = 0;
+for (const [team, url] of Object.entries(logos)) {
+  const logo = document.createElement("div");
+  logo.className = "logo";
+  logo.style.left = `${(i % 8) * 110 + 20}px`; 
+  logo.style.top = `${Math.floor(i / 8) * 100 + 20}px`;
+  logo.innerHTML = `<img src="${url}" alt="${team}">`;
+  document.body.appendChild(logo);
+  i++;
+}
+
+// Drag + drop
+let dragTarget = null, offsetX = 0, offsetY = 0;
+document.addEventListener("mousedown", e => {
+  if (e.target.closest(".logo")) {
+    dragTarget = e.target.closest(".logo");
+    offsetX = e.clientX - dragTarget.offsetLeft;
+    offsetY = e.clientY - dragTarget.offsetTop;
+    dragTarget.style.cursor = "grabbing";
+  }
+});
+document.addEventListener("mousemove", e => {
+  if (dragTarget) {
+    dragTarget.style.left = (e.clientX - offsetX) + "px";
+    dragTarget.style.top = (e.clientY - offsetY) + "px";
+  }
+});
+document.addEventListener("mouseup", e => {
+  if (dragTarget) {
+    dragTarget.style.cursor = "grab";
+    dragTarget = null;
+  }
+});
+
+// Toggle red X on click
+document.addEventListener("click", e => {
+  const el = e.target.closest(".logo");
+  if (el) el.classList.toggle("crossed");
+});
+</script>
+</body>
+</html>
